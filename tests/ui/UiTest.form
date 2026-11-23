@@ -1,0 +1,1 @@
+{ "format": "bintana-form/1", "class": "UiTest", "properties": { "Text": "Hours: ui test", "Width": 200, "Height": 80 } }

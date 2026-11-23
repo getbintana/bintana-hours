@@ -1,0 +1,6 @@
+/* The bar that names a parked instant: tinted with the selection colour, so it
+ * reads as "this is what you chose" in either theme. */
+.hours-parkbar {
+    background-color: alpha(@theme_selected_bg_color, 0.16);
+    border-bottom: 1px solid alpha(@theme_selected_bg_color, 0.35);
+}

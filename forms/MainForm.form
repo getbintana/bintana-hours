@@ -1,0 +1,90 @@
+{
+  "format": "bintana-form/1",
+  "class": "MainForm",
+  "properties": {
+    "Text": "Hours",
+    "Icon": "io.github.getbintana.Hours",
+    "Width": 1180,
+    "Height": 600,
+    "Arrangement": "Vertical",
+    "Spacing": 0,
+    "Padding": "0",
+    "Remember": true
+  },
+  "actions": [
+    { "name": "ActAdd", "text": "Add Time Zone…", "icon": "list-add-symbolic", "shortcut": "<Control>n" },
+    { "name": "ActToday", "text": "Today", "shortcut": "<Control>t" },
+    { "name": "ActPrevDay", "text": "Previous Day", "icon": "go-previous-symbolic", "shortcut": "<Alt>Left" },
+    { "name": "ActNextDay", "text": "Next Day", "icon": "go-next-symbolic", "shortcut": "<Alt>Right" },
+    { "name": "ActCopy", "text": "Copy Times", "icon": "edit-copy-symbolic", "shortcut": "<Control>c" },
+    { "name": "ActEvent", "text": "Add to Calendar…", "icon": "x-office-calendar-symbolic", "shortcut": "<Control>e" },
+    { "name": "ActDiscard", "text": "Discard", "icon": "window-close-symbolic", "shortcut": "Escape", "enabled": false },
+    { "name": "ActQuit", "text": "Quit", "shortcut": "<Control>q" }
+  ],
+  "children": [
+    { "type": "Panel", "name": "Toolbar", "properties": {
+        "Arrangement": "Horizontal", "Spacing": 4, "Padding": "6 8", "Height": 46, "Style": "toolbar" },
+      "children": [
+        { "type": "Button", "name": "BtnAdd", "properties": {
+            "Action": "ActAdd", "Icon": "list-add-symbolic", "Tooltip": "Add a time zone", "Style": "flat", "Height": 34 } },
+        { "type": "Separator", "name": "Sep1", "properties": { "Orientation": "Vertical", "Width": 10, "Height": 24 } },
+        { "type": "Button", "name": "BtnPrev", "properties": {
+            "Action": "ActPrevDay", "Icon": "go-previous-symbolic", "Tooltip": "Previous day", "Style": "flat", "Height": 34 } },
+        { "type": "Button", "name": "BtnDate", "properties": {
+            "Text": "Today", "Tooltip": "Choose a day", "Style": "flat", "Width": 200, "Height": 34 } },
+        { "type": "Button", "name": "BtnNext", "properties": {
+            "Action": "ActNextDay", "Icon": "go-next-symbolic", "Tooltip": "Next day", "Style": "flat", "Height": 34 } },
+        { "type": "Button", "name": "BtnToday", "properties": {
+            "Action": "ActToday", "Height": 34, "Visible": false } },
+        { "type": "Label", "name": "LblStatus", "properties": {
+            "Text": "", "Expand": true, "Alignment": "Right", "Ellipsize": true, "Style": "dim-label" } },
+        { "type": "Button", "name": "BtnMenu", "properties": {
+            "Icon": "open-menu-symbolic", "Tooltip": "Main menu", "Style": "flat", "Height": 34,
+            "Menu": [
+              { "action": "ActAdd" },
+              { "separator": true },
+              { "action": "ActCopy" },
+              { "action": "ActEvent" },
+              { "separator": true },
+              { "name": "MnuClock24", "text": "24-Hour Clock", "check": true },
+              { "name": "MnuPills", "text": "Offset Badges", "check": true },
+              { "name": "MnuDaylight", "text": "Daylight Shading", "check": true },
+              { "name": "MnuTheme", "text": "Style", "dynamic": true, "radio": true },
+              { "separator": true },
+              { "action": "ActQuit" }
+            ] } }
+      ] },
+    { "type": "Panel", "name": "ParkBar", "properties": {
+        "Arrangement": "Horizontal", "Spacing": 6, "Padding": "6 12", "Height": 44,
+        "Style": "hours-parkbar", "Visible": false },
+      "children": [
+        { "type": "Label", "name": "LblParked", "properties": {
+            "Text": "", "Expand": true, "Alignment": "Left", "Ellipsize": true, "Style": "heading" } },
+        { "type": "Button", "name": "BtnCopy", "properties": { "Action": "ActCopy", "Height": 32 } },
+        { "type": "Button", "name": "BtnEvent", "properties": { "Action": "ActEvent", "Height": 32 } },
+        { "type": "Button", "name": "BtnDiscard", "properties": {
+            "Action": "ActDiscard", "Icon": "window-close-symbolic", "Tooltip": "Discard the chosen time",
+            "Style": "flat", "Height": 32 } }
+      ] },
+    { "type": "Scroller", "name": "Scroll", "properties": {
+        "Arrangement": "Vertical", "Scrollbars": "Vertical", "Expand": true },
+      "children": [
+        { "type": "DrawingArea", "name": "Grid", "properties": {
+            "Width": 820, "Height": 200, "HAlign": "Fill", "VAlign": "Start", "Focusable": true,
+            "AccessibleName": "Time zones",
+            "Menu": [
+              { "name": "MnuReference", "text": "Use as Reference" },
+              { "name": "MnuLabel", "text": "Set Label…" },
+              { "name": "MnuClearLabel", "text": "Clear Label" },
+              { "separator": true },
+              { "name": "MnuMoveUp", "text": "Move Up" },
+              { "name": "MnuMoveDown", "text": "Move Down" },
+              { "separator": true },
+              { "name": "MnuRemove", "text": "Remove" }
+            ] } }
+      ] }
+  ],
+  "components": [
+    { "type": "Timer", "name": "Clock", "properties": { "Delay": 15000, "Enabled": true } }
+  ]
+}

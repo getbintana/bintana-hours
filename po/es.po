@@ -1,0 +1,222 @@
+# Spanish for Hours.
+#
+# The window's own words live in the .form files; what the grid and the
+# sentences say lives in the .js. Zone abbreviations (EST, JST, -03) and the
+# countries' names are the time zone database's, not this catalogue's.
+msgid ""
+msgstr ""
+"Project-Id-Version: bintana-hours\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# --- the window -------------------------------------------------------------
+msgid "Hours"
+msgstr "Hours"
+
+msgid "Add a time zone"
+msgstr "Agregar una zona horaria"
+
+msgid "Previous day"
+msgstr "Día anterior"
+
+msgid "Today"
+msgstr "Hoy"
+
+msgid "Choose a day"
+msgstr "Elegir un día"
+
+msgid "Next day"
+msgstr "Día siguiente"
+
+msgid "Main menu"
+msgstr "Menú principal"
+
+msgid "24-Hour Clock"
+msgstr "Reloj de 24 horas"
+
+msgid "Offset Badges"
+msgstr "Diferencias horarias"
+
+msgid "Daylight Shading"
+msgstr "Sombrear día y noche"
+
+msgid "Style"
+msgstr "Estilo"
+
+msgid "Follow the System"
+msgstr "Como el sistema"
+
+msgid "Light"
+msgstr "Claro"
+
+msgid "Dark"
+msgstr "Oscuro"
+
+msgid "Discard the chosen time"
+msgstr "Descartar la hora elegida"
+
+msgid "Time zones"
+msgstr "Zonas horarias"
+
+# --- a row's menu -----------------------------------------------------------
+msgid "Use as Reference"
+msgstr "Usar como referencia"
+
+msgid "Set Label…"
+msgstr "Poner etiqueta…"
+
+msgid "Clear Label"
+msgstr "Quitar etiqueta"
+
+msgid "Move Up"
+msgstr "Subir"
+
+msgid "Move Down"
+msgstr "Bajar"
+
+msgid "Remove"
+msgstr "Quitar"
+
+msgid "A label for {0}, such as You, Family or Team"
+msgstr "Una etiqueta para {0}, como Yo, Familia o Equipo"
+
+msgid "Set Label"
+msgstr "Poner etiqueta"
+
+msgid "Set"
+msgstr "Poner"
+
+# --- the commands -----------------------------------------------------------
+msgid "Add Time Zone…"
+msgstr "Agregar zona horaria…"
+
+msgid "Previous Day"
+msgstr "Día anterior"
+
+msgid "Next Day"
+msgstr "Día siguiente"
+
+msgid "Copy Times"
+msgstr "Copiar horarios"
+
+msgid "Add to Calendar…"
+msgstr "Agregar al calendario…"
+
+msgid "Discard"
+msgstr "Descartar"
+
+msgid "Quit"
+msgstr "Salir"
+
+msgid "Today, {0}"
+msgstr "Hoy, {0}"
+
+#. The parked instant: the day, the time and the reference row's name.
+msgid "{0}, {1} in {2}"
+msgstr "{0}, {1} en {2}"
+
+msgid "Times copied"
+msgstr "Horarios copiados"
+
+msgid "Event handed to the calendar"
+msgstr "Evento enviado al calendario"
+
+#. The summary of the calendar event.
+msgid "Meeting"
+msgstr "Reunión"
+
+# --- the add dialog ---------------------------------------------------------
+msgid "Add Time Zone"
+msgstr "Agregar zona horaria"
+
+msgid "Search by city, country or abbreviation"
+msgstr "Buscar por ciudad, país o abreviatura"
+
+msgid "Search"
+msgstr "Buscar"
+
+msgid "Time zones found"
+msgstr "Zonas horarias encontradas"
+
+msgid "Label (optional)"
+msgstr "Etiqueta (opcional)"
+
+msgid "You, Family, Team…"
+msgstr "Yo, Familia, Equipo…"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Add"
+msgstr "Agregar"
+
+# --- the grid ---------------------------------------------------------------
+msgid "No time zones yet"
+msgstr "Todavía no hay zonas horarias"
+
+msgid "Add one with the + button, or Ctrl+N"
+msgstr "Agregá una con el botón +, o con Ctrl+N"
+
+#. The badge on the row every offset is measured from.
+msgid "reference"
+msgstr "referencia"
+
+#. An offset badge: a sign, hours and minutes.
+msgid "{0}{1}:{2} h"
+msgstr "{0}{1}:{2} h"
+
+msgid "{0}{1} h"
+msgstr "{0}{1} h"
+
+msgid "same time"
+msgstr "misma hora"
+
+msgid "Sunrise {0}"
+msgstr "Sale el sol {0}"
+
+msgid "Sunset {0}"
+msgstr "Se pone {0}"
+
+msgid "The sun does not set"
+msgstr "El sol no se pone"
+
+msgid "The sun does not rise"
+msgstr "El sol no sale"
+
+#. {0} the place, {1} how long, {2} the weekday, {3} the time, {4} the two abbreviations.
+msgid "Clocks in {0} go forward {1} on {2} at {3} ({4})"
+msgstr "En {0} los relojes se adelantan {1} el {2} a las {3} ({4})"
+
+msgid "Clocks in {0} go back {1} on {2} at {3} ({4})"
+msgstr "En {0} los relojes se atrasan {1} el {2} a las {3} ({4})"
+
+msgid "{0} hour"
+msgid_plural "{0} hours"
+msgstr[0] "{0} hora"
+msgstr[1] "{0} horas"
+
+msgid "{0} minute"
+msgid_plural "{0} minutes"
+msgstr[0] "{0} minuto"
+msgstr[1] "{0} minutos"
+
+# --- the 12-hour clock ------------------------------------------------------
+msgctxt "clock"
+msgid "AM"
+msgstr "a. m."
+
+msgctxt "clock"
+msgid "PM"
+msgstr "p. m."
+
+#. After an hour in a cell of the strip: 3p is three in the afternoon.
+msgctxt "hour mark"
+msgid "a"
+msgstr "a"
+
+msgctxt "hour mark"
+msgid "p"
+msgstr "p"

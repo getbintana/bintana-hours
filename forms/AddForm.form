@@ -1,0 +1,37 @@
+{
+  "format": "bintana-form/1",
+  "class": "AddForm",
+  "properties": {
+    "Text": "Add Time Zone",
+    "Width": 560,
+    "Height": 540,
+    "Arrangement": "Vertical",
+    "Spacing": 8,
+    "Padding": "12",
+    "Modal": true
+  },
+  "children": [
+    { "type": "TextBox", "name": "TxtSearch", "properties": {
+        "Placeholder": "Search by city, country or abbreviation", "AccessibleName": "Search",
+        "ActivatesDefault": true, "Height": 34, "HAlign": "Fill" } },
+    { "type": "Scroller", "name": "ScrPlaces", "properties": {
+        "Arrangement": "Vertical", "Scrollbars": "Vertical", "Expand": true, "Style": "frame" },
+      "children": [
+        { "type": "ListBox", "name": "LstPlaces", "properties": {
+            "AccessibleName": "Time zones found", "HAlign": "Fill", "VAlign": "Fill" } }
+      ] },
+    { "type": "Panel", "name": "LabelRow", "properties": { "Arrangement": "Horizontal", "Spacing": 8, "Height": 34 },
+      "children": [
+        { "type": "Label", "name": "LblLabel", "properties": { "Text": "Label (optional)", "For": "TxtLabel" } },
+        { "type": "TextBox", "name": "TxtLabel", "properties": {
+            "Placeholder": "You, Family, Team…", "ActivatesDefault": true, "Expand": true, "MaxLength": 40 } }
+      ] },
+    { "type": "Panel", "name": "Buttons", "properties": {
+        "Arrangement": "Horizontal", "Spacing": 8, "HAlign": "End", "Height": 36 },
+      "children": [
+        { "type": "Button", "name": "BtnCancel", "properties": { "Text": "Cancel", "Cancel": true, "Width": 100 } },
+        { "type": "Button", "name": "BtnAdd", "properties": {
+            "Text": "Add", "Default": true, "Style": "suggested-action", "Width": 100 } }
+      ] }
+  ]
+}

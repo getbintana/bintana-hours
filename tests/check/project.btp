@@ -1,0 +1,14 @@
+{
+  "name": "hours-check",
+  "main": "Main",
+  "sources": [
+    "../../modules/Readings.js",
+    "../../modules/Sky.js",
+    "../../modules/Places.js",
+    "../../modules/Prefs.js",
+    "../../modules/Share.js",
+    "../../modules/Timeline.js",
+    "Main.js"
+  ],
+  "version": "1.0"
+}

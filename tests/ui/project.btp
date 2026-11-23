@@ -1,0 +1,20 @@
+{
+  "name": "hours-ui",
+  "id": "io.github.getbintana.HoursTest",
+  "startup": "UiTest",
+  "uses": [
+    "dialog"
+  ],
+  "sources": [
+    "../../modules/Readings.js",
+    "../../modules/Sky.js",
+    "../../modules/Places.js",
+    "../../modules/Prefs.js",
+    "../../modules/Share.js",
+    "../../modules/Timeline.js",
+    "../../forms/AddForm.js",
+    "../../forms/MainForm.js",
+    "UiTest.js"
+  ],
+  "version": "1.0"
+}
