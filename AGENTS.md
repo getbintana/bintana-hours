@@ -86,8 +86,9 @@ needs one there too, or the test builds it with no controls.
 - **`DrawingArea` has no natural size.** The grid's `Height` is set from the
   row count on every `refresh()`; its width comes from `HAlign: Fill` inside a
   `Scroller` with `Arrangement: Vertical`. Read the width with `Bounds()`.
-- **A font with no family is not the UI's.** `"Bold 11"` came out serif; every
-  `p.Font` here names `Sans`.
+- **`p.Font` names no family**, so the grid draws in the interface's: a
+  partial description is said over the control's font from the runtime's
+  font change on (before it, `"Bold 11"` came out serif).
 - **`Painter.Text` has no ellipsis.** `fit()` in `Timeline.js` cuts with
   `TextWidth`.
 - **The right button's `MouseDown` fires before the `Menu` opens**, so

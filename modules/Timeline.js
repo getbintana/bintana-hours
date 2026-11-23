@@ -179,11 +179,11 @@ export class Timeline {
         p.Antialias = true;
 
         if (!view.Rows.length) {
-            p.Font = "Sans Bold 13";
+            p.Font = "Bold 13";
             p.Color = c.Dim;
             const t1 = Locale.Text("No time zones yet");
             p.Text(t1, (width - p.TextWidth(t1)) / 2, TOP + 24);
-            p.Font = "Sans 10";
+            p.Font = "10";
             const t2 = Locale.Text("Add one with the + button, or Ctrl+N");
             p.Text(t2, (width - p.TextWidth(t2)) / 2, TOP + 50);
             return;
@@ -206,7 +206,7 @@ export class Timeline {
             if (i > 0) { p.Color = c.Rule; p.Rectangle(PAD, y, width - 2 * PAD, 1); p.Fill(); }
 
             /* The name panel: the time on the right, the names on the left. */
-            p.Font = "Sans Bold 16";
+            p.Font = "Bold 16";
             const clock = Readings.Clock(Readings.Hhmm(row.Id, shown), view.H24);
             const cw = p.TextWidth(clock);
             p.Color = view.Cursor === null || view.Cursor === undefined ? ink : c.Accent;
@@ -215,22 +215,22 @@ export class Timeline {
              * each line of names gets the room its own right side leaves. */
             const day = Zone.Day(row.Id, shown);
             let dw = 0;
-            p.Font = "Sans 9";
+            p.Font = "9";
             if (day !== refDay) {
                 p.Color = c.Dim;
                 const d = Readings.ShortDay(day);
                 dw = p.TextWidth(d);
                 p.Text(d, geo.NameW - 16 - dw, y + 36);
             }
-            p.Font = "Sans Bold 11";
+            p.Font = "Bold 11";
             p.Color = ink;
             p.Text(fit(p, row.Label || row.Place.City, geo.NameW - PAD - 24 - cw), PAD, y + 12);
-            p.Font = "Sans 9";
+            p.Font = "9";
             p.Color = c.Dim;
             const where = [row.Label ? row.Place.City : "", row.Place.CountryName, at.Abbreviation]
                 .filter((s) => s).join(" · ");
             p.Text(fit(p, where, geo.NameW - PAD - 16 - (dw ? dw + 8 : 0)), PAD, y + 34);
-            p.Font = "Sans 8";
+            p.Font = "8";
             if (i === view.Reference) pill(p, Locale.Text("reference"), PAD, y + 56, c.Accent, c.FlagInk);
             else if (view.Pills) pill(p, Readings.Offset(at.Offset - refOffset), PAD, y + 56, c.AccentSoft, ink);
 
@@ -238,7 +238,7 @@ export class Timeline {
             const cy = y + 26, ch = 30;
             /* An hour's mark is its number, then what is not the number -- the
              * minutes of a zone off the hour, a.m. or p.m. -- in a smaller hand. */
-            const big = geo.CellW >= 30 ? "Sans 9" : "Sans 8", small = "Sans 6.5";
+            const big = geo.CellW >= 30 ? "9" : "8", small = "6.5";
             const marks = facts.Marks.map((m) => {
                 const n = MARK_SPLIT.exec(m);
                 p.Font = big; const wa = p.TextWidth(n[1]);
@@ -273,7 +273,7 @@ export class Timeline {
             }
 
             /* The days that begin inside the span, flagged where they begin. */
-            p.Font = "Sans Bold 8";
+            p.Font = "Bold 8";
             for (const f of facts.Flags) {
                 const x = Timeline.XOf(geo, view.Start, f.When);
                 p.Color = c.Accent;
@@ -297,7 +297,7 @@ export class Timeline {
             }
 
             if (facts.Note) {
-                p.Font = "Sans 8.5";
+                p.Font = "8.5";
                 p.Color = facts.Warn ? c.Warn : c.Dim;
                 p.Text(fit(p, facts.Note, geo.StripW - 4), geo.StripX + 2, cy + ch + 8);
             }
