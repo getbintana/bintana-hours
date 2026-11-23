@@ -1,0 +1,7 @@
+# tests/run.sh copies these into the window test before every run: a symlink
+# arrives on a Windows checkout as a text file holding the path.
+/tests/ui/*.form
+!/tests/ui/UiTest.form
+/tests/ui/app.css
+/tests/ui/icons/
+/tests/ui/po/

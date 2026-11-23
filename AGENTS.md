@@ -30,7 +30,10 @@ HOURS_KEEP=/tmp/x tests/run.sh       # keep the grids the tests paint
 - sets `LC_ALL=C.UTF-8 LANGUAGE=C`, so the words are the msgids and the
   weekdays English, and `TZ=America/Argentina/Buenos_Aires`, so `Zone.Local`
   is known;
-- runs `tests/ui` under `xvfb-run`, always.
+- runs `tests/ui` under `xvfb-run` on Linux, and on Windows (MSYS2) on the
+  runtime's private desktop, `win-desktop.exe` beside the binary -- built by
+  the runtime's own `tests/run.sh` -- or, without it, on the real screen with a
+  sentence saying so.
 
 It reads the machine's tzdata. The expected values are for zones that have not
 changed in years (Buenos Aires, New York, Tokyo, Kathmandu, Lord Howe,
@@ -54,9 +57,12 @@ tests/ui/        window project: MainForm and AddForm driven on xvfb
 **The `sources` list is repeated** in `project.btp`, `tests/check/project.btp`
 (modules only) and `tests/ui/project.btp`, in the same order, which matters:
 `Timeline.js` computes `24 * HOUR` at load, and `HOUR` is exported by
-`Readings.js`, so Readings comes first. **`tests/ui` holds symlinks** to the
-`.form` files, `po`, `app.css` and `icons`; a form added to the application
-needs one there too, or the test builds it with no controls.
+`Readings.js`, so Readings comes first. **`tests/run.sh` copies** every
+`forms/*.form`, `po`, `app.css` and `icons` into `tests/ui` before each run, so
+a new form is picked up by itself; the copies are in `.gitignore`. They are
+copies and not symlinks because a symlink arrives on a Windows checkout as a
+text file holding the path. Running `tests/ui` by hand needs `tests/run.sh`
+once first.
 
 ## Design
 
