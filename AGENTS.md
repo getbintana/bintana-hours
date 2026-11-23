@@ -15,7 +15,7 @@ and the rule that avoids it. The test counts below belong to this document too.
 ## Commands
 
 ```sh
-tests/run.sh                         # check 139, ui 78
+tests/run.sh                         # check 139, ui 79
 BINTANA=/other/bintana tests/run.sh  # against another runtime build
 HOURS_KEEP=/tmp/x tests/run.sh       # keep the grids the tests paint
 ../bintana/build/bintana check --strict .
@@ -94,6 +94,10 @@ needs one there too, or the test builds it with no controls.
 - **The right button's `MouseDown` fires before the `Menu` opens**, so
   `Grid_MouseDown` with button 3 is where the row's menu items are enabled for
   the row under the pointer.
+- **A `ListBox` scrolls by itself.** Inside a `Scroller` it is a scrolled
+  window in a box and gets its least height: AddForm's list was two rows tall
+  in a dialog with room for twenty, seen first on Windows. `tests/ui` asserts
+  the list takes most of the dialog.
 - **`AskText` refuses an empty answer**, so clearing a label is its own menu
   item.
 - **Single letters in the catalogue** ("a", "p" for a.m. and p.m.) go through

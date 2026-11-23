@@ -14,12 +14,8 @@
     { "type": "TextBox", "name": "TxtSearch", "properties": {
         "Placeholder": "Search by city, country or abbreviation", "AccessibleName": "Search",
         "ActivatesDefault": true, "Height": 34, "HAlign": "Fill" } },
-    { "type": "Scroller", "name": "ScrPlaces", "properties": {
-        "Arrangement": "Vertical", "Scrollbars": "Vertical", "Expand": true, "Style": "frame" },
-      "children": [
-        { "type": "ListBox", "name": "LstPlaces", "properties": {
-            "AccessibleName": "Time zones found", "HAlign": "Fill", "VAlign": "Fill" } }
-      ] },
+    { "type": "ListBox", "name": "LstPlaces", "properties": {
+        "AccessibleName": "Time zones found", "Expand": true, "Style": "frame" } },
     { "type": "Panel", "name": "LabelRow", "properties": { "Arrangement": "Horizontal", "Spacing": 8, "Height": 34 },
       "children": [
         { "type": "Label", "name": "LblLabel", "properties": { "Text": "Label (optional)", "For": "TxtLabel" } },

@@ -195,6 +195,12 @@ class UiTest extends Form {
         const dlg = fm.addDialog;
         yield 20;
         check("the list starts full", dlg.LstPlaces.Count > 300, String(dlg.LstPlaces.Count));
+        /* A ListBox scrolls by itself: inside a Scroller it was given its least
+         * height, two rows, in a dialog with room for twenty. */
+        for (let i = 0; i < 100 && !(dlg.LstPlaces.Bounds().Height > 0); i++) yield 20;
+        const listH = dlg.LstPlaces.Bounds().Height, dialogH = dlg.Bounds().Height;
+        check("the list takes the dialog's room", listH > dialogH / 2,
+              "list " + listH + " of a dialog " + dialogH);
         dlg.TxtSearch.Text = "kyiv";
         for (let i = 0; i < 100 && dlg.LstPlaces.Count !== 1; i++) yield 20;
         eq("one place found", dlg.LstPlaces.Count, 1);
