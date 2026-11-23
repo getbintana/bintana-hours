@@ -15,7 +15,7 @@ and the rule that avoids it. The test counts below belong to this document too.
 ## Commands
 
 ```sh
-tests/run.sh                         # check 153, ui 84
+tests/run.sh                         # check 153, ui 88
 BINTANA=/other/bintana tests/run.sh  # against another runtime build
 HOURS_KEEP=/tmp/x tests/run.sh       # keep the grids the tests paint
 ../bintana/build/bintana check --strict .

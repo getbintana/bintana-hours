@@ -134,6 +134,23 @@ class UiTest extends Form {
         eq("Enter parks", fm.parked, true);
         fm.ActDiscard.Execute();
 
+        /* On another day the keyboard starts at now's time of day there, so
+         * Enter parks a column the grid shows: it parked now itself, on the
+         * day before, and the bar named a day that was not on screen. */
+        const nowHhmm = Readings.Hhmm(BA, Timeline.Snap(fm.now));
+        fm.ActNextDay.Execute();
+        fm.Grid_KeyPress("Return");
+        check("Enter on another day parks inside it",
+              fm.cursor >= fm.start && fm.cursor < fm.start + fm.hours * HOUR,
+              new Date(fm.cursor).toISOString() + " vs " + new Date(fm.start).toISOString());
+        eq("at now's time of day there", Readings.Hhmm(BA, fm.cursor), nowHhmm);
+        check("and the bar names that day", fm.LblParked.Text.includes(Readings.LongDay(fm.shownDay)),
+              fm.LblParked.Text);
+        fm.ActDiscard.Execute();
+        fm.Grid_KeyPress("Right");
+        eq("an arrow starts there too", fm.cursor, fm.clampToSpan(Zone.Instant(BA, fm.shownDay, nowHhmm).getTime() + 15 * MINUTE));
+        fm.ActToday.Execute();
+
         /* Other days. */
         const today = fm.shownDay;
         fm.ActNextDay.Execute();

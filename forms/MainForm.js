@@ -209,16 +209,35 @@ class MainForm extends Form {
         this.Grid.Redraw();
     }
 
+    /** An instant held inside the day shown, to the quarter hour. */
+    clampToSpan(ms) {
+        return Math.max(this.start, Math.min(this.start + this.hours * HOUR - 15 * MINUTE,
+                                             Timeline.Snap(ms)));
+    }
+
+    /**
+     * Where the keyboard starts when nothing is chosen: now, on the day shown.
+     * Today that is now itself. On another day it is the same time of day
+     * there -- 10:00 now, the 24th shown: the 24th at 10:00 -- which is what
+     * "this time tomorrow" means, and always a column of the grid. Starting at
+     * now itself, Enter parked an instant the grid did not show and the bar
+     * named a day that was not on screen, seen on Windows.
+     */
+    keyboardBase() {
+        if (this.cursor !== null) return this.cursor;
+        if (this.now >= this.start && this.now < this.start + this.hours * HOUR)
+            return Timeline.Snap(this.now);
+        const there = Zone.Instant(this.refId, this.shownDay, Readings.Hhmm(this.refId, this.now));
+        return this.clampToSpan(there.getTime());
+    }
+
     Grid_KeyPress(key) {
         if (key in SHORTCUT_KEYS) {
-            const base = this.cursor === null ? Timeline.Snap(this.now) : this.cursor;
-            const ms = Math.max(this.start, Math.min(this.start + this.hours * HOUR - 15 * MINUTE,
-                Timeline.Snap(base + SHORTCUT_KEYS[key] * 15 * MINUTE)));
-            this.setCursor(ms, false);
+            this.setCursor(this.clampToSpan(this.keyboardBase() + SHORTCUT_KEYS[key] * 15 * MINUTE), false);
             return true;
         }
         if (key === "Return" || key === "KP_Enter" || key === "space") {
-            this.setCursor(this.cursor === null ? Timeline.Snap(this.now) : this.cursor, true);
+            this.setCursor(this.keyboardBase(), true);
             return true;
         }
         return false;
