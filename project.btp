@@ -2,6 +2,7 @@
   "name": "Hours",
   "id": "io.github.getbintana.Hours",
   "startup": "MainForm",
+  "singleInstance": true,
   "uses": [
     "dialog"
   ],

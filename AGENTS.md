@@ -97,6 +97,5 @@ needs one there too, or the test builds it with no controls.
   item.
 - **Single letters in the catalogue** ("a", "p" for a.m. and p.m.) go through
   `Locale.Context`, so they cannot collide with another use of the letter.
-- **`bintana check` warns that nothing reads `singleInstance`** although the
-  runtime does (the checker's list of keys lacks it), so the project does not
-  declare it yet.
+- **`singleInstance` needs a runtime from `c2703bc` on to pass `check
+  --strict`**: before it, the checker called it a key nothing reads.
