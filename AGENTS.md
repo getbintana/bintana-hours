@@ -15,7 +15,7 @@ and the rule that avoids it. The test counts below belong to this document too.
 ## Commands
 
 ```sh
-tests/run.sh                         # check 139, ui 79
+tests/run.sh                         # check 153, ui 84
 BINTANA=/other/bintana tests/run.sh  # against another runtime build
 HOURS_KEEP=/tmp/x tests/run.sh       # keep the grids the tests paint
 ../bintana/build/bintana check --strict .
@@ -70,11 +70,14 @@ once first.
   painted by `Timeline.Paint(p, w, h, view)` from a plain description of the
   state (`MainForm.view()`). Nothing else draws, and the tests paint the same
   routine into a PNG with no display.
-- **A column is an instant.** The span is 24 hours from midnight of the shown
-  day *in the reference zone* (`Zone.Instant(ref, day)`); every row reads those
-  instants in its own clock. A reference day with a clock change is 23 or 25
-  hours long and the grid still shows 24 columns: the last hour is cut, or the
-  next day's first is shown.
+- **A column is an instant.** The span starts at midnight of the shown day *in
+  the reference zone* (`Zone.Instant(ref, day)`) and is that day's length in
+  hours, rounded up and never under 24 (`Timeline.Hours`): 25 columns the day
+  the reference's clocks go back, so the whole day is on screen; 24 the day
+  they go forward, the last being the next day's first. Every row reads the
+  same instants in its own clock, so the rows stay aligned and a row's extra
+  hours are its own day before or after. `geo.Hours`/`geo.Span` carry it;
+  nothing else may assume 24.
 - **The cursor is an instant or null** (null is now). `parked` says whether it
   is pinned; a preview follows the pointer, a parked one only the keyboard.
 - **The sun, not the clock, colours an hour** (`Sky`), over the zone's

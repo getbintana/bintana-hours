@@ -3,8 +3,12 @@
  * Timeline: the grid, drawn. One painter routine for every row, so the
  * window's `DrawingArea` and a test's `Drawing.ToPng` draw the same thing.
  *
- * The grid is one shared span of 24 hours: from midnight on the chosen day in
- * the *reference* zone, an hour per column. Each row reads those same instants
+ * The grid is one shared span of hours: from midnight on the chosen day in
+ * the *reference* zone, an hour per column -- 24 of them, or 25 on the day
+ * the reference's clocks go back, so that whole day is on screen. A day the
+ * clocks go forward is 23 hours and still gets 24 columns: the last is the
+ * next day's first. Every row has the same columns, so they stay aligned, and
+ * a row's extra hours are its own day before or after. Each row reads those same instants
  * in its own clock, so a column is one moment everywhere, and the hour written
  * in it is the hour that place's clock shows then -- "15" in Buenos Aires is
  * "3" in Tokyo, the next day. That is the whole idea: down a column is now
@@ -18,7 +22,7 @@
  *
  * A row is drawn from a description (`view`) and nothing else: the rows, the
  * reference, the first instant, now, the cursor and the choices. What a row
- * costs to work out -- 24 readings, the sun over 24 hours, the next clock
+ * costs to work out -- a reading an hour, the sun over the span, the next clock
  * change -- depends only on the zone, the span and the clock, and is kept in
  * `Timeline.cache` under those, so moving the pointer repaints without asking
  * the zone or the sun again.
@@ -28,7 +32,6 @@
  * what the window's mouse handlers and the tests both use.
  */
 
-const SPAN = 24 * HOUR;
 const PAD = 12;
 const ROW_H = 84;
 const TOP = 6;
@@ -83,14 +86,25 @@ function pill(p, text, x, y, fill, ink) {
 
 export class Timeline {
 
-    /** Where everything is, for a grid `width` wide with `count` rows. */
-    static Geometry(width, count) {
+    /** How many columns the day `day` of the reference zone `id` takes: its
+     *  length in hours, rounded up, and never fewer than 24 -- 25 the day its
+     *  clocks go back (Lord Howe's half hour too), 24 the day they go forward. */
+    static Hours(id, day) {
+        const start = Zone.Instant(id, day).getTime();
+        const end = Zone.Instant(id, Day.Add(day, 1)).getTime();
+        return Math.max(24, Math.ceil((end - start) / HOUR));
+    }
+
+    /** Where everything is, for a grid `width` wide with `count` rows and
+     *  `hours` columns (24 when not said). */
+    static Geometry(width, count, hours) {
+        const n = hours || 24;
         const nameW = Math.max(210, Math.min(300, Math.round(width * 0.27)));
-        const stripW = Math.max(24 * 12, width - nameW - PAD);
+        const stripW = Math.max(n * 12, width - nameW - PAD);
         return {
             Width: width, NameW: nameW, StripX: nameW, StripW: stripW,
-            CellW: stripW / 24, RowH: ROW_H, Top: TOP, Count: count,
-            Height: Timeline.Height(count),
+            CellW: stripW / n, Hours: n, Span: n * HOUR, RowH: ROW_H, Top: TOP,
+            Count: count, Height: Timeline.Height(count),
         };
     }
 
@@ -110,12 +124,12 @@ export class Timeline {
     /** The instant under `x`, within the span. */
     static InstantAt(geo, start, x) {
         const f = Math.max(0, Math.min(1, (x - geo.StripX) / geo.StripW));
-        return Math.min(start + SPAN - 60000, start + f * SPAN);
+        return Math.min(start + geo.Span - 60000, start + f * geo.Span);
     }
 
     /** Where an instant is across the strip. */
     static XOf(geo, start, ms) {
-        return geo.StripX + (ms - start) / SPAN * geo.StripW;
+        return geo.StripX + (ms - start) / geo.Span * geo.StripW;
     }
 
     /** An instant to the quarter hour: every zone's offset is a whole number
@@ -125,15 +139,16 @@ export class Timeline {
         return Math.round(ms / q) * q;
     }
 
-    /** What a row shows over the span, worked out once per zone, span and
-     *  clock. */
-    static Facts(row, start, h24) {
-        const key = row.Id + "|" + row.Label + "|" + start + "|" + (h24 ? 24 : 12) + "|" + Locale.Current;
+    /** What a row shows over the span of `hours` from `start`, worked out
+     *  once per zone, span and clock. */
+    static Facts(row, start, h24, hours) {
+        const n = hours || 24, span = n * HOUR;
+        const key = row.Id + "|" + row.Label + "|" + start + "|" + n + "|" + (h24 ? 24 : 12) + "|" + Locale.Current;
         const hit = Timeline.cache.get(key);
         if (hit) return hit;
         const place = row.Place.Lat === null ? null : { Lat: row.Place.Lat, Lon: row.Place.Lon };
         const marks = [], lights = [];
-        for (let k = 0; k < 24; k++) {
+        for (let k = 0; k < n; k++) {
             const t = start + k * HOUR;
             marks.push(Readings.HourMark(Readings.Hhmm(row.Id, t), h24));
             const mid = t + HOUR / 2;
@@ -145,11 +160,11 @@ export class Timeline {
         for (;;) {
             day = Day.Add(day, 1);
             const at = Zone.Instant(row.Id, day).getTime();
-            if (at >= start + SPAN) break;
+            if (at >= start + span) break;
             if (at > start) flags.push({ When: at, Day: day });
         }
-        const crossings = place ? Sky.Crossings(place.Lat, place.Lon, start, start + SPAN) : [];
-        const change = Readings.Change(row.Id, start, start + SPAN);
+        const crossings = place ? Sky.Crossings(place.Lat, place.Lon, start, start + span) : [];
+        const change = Readings.Change(row.Id, start, start + span);
         let note = "", warn = false;
         if (change) {
             note = Readings.ChangeSentence(row.Label || row.Place.City, row.Id, change, h24);
@@ -157,7 +172,7 @@ export class Timeline {
         } else if (crossings.length) {
             note = Readings.SunLine(row.Id, crossings, h24);
         } else if (place) {
-            note = Sky.Elevation(place.Lat, place.Lon, start + SPAN / 2) > 0
+            note = Sky.Elevation(place.Lat, place.Lon, start + span / 2) > 0
                 ? Locale.Text("The sun does not set") : Locale.Text("The sun does not rise");
         }
         const facts = { Marks: marks, Lights: lights, Flags: flags, Crossings: crossings,
@@ -168,14 +183,14 @@ export class Timeline {
     }
 
     /** Paints the whole grid. `view` is
-     *  `{ Rows, Reference, Start, Now, Cursor, Parked, H24, Pills, Daylight,
+     *  `{ Rows, Reference, Start, Hours, Now, Cursor, Parked, H24, Pills, Daylight,
      *     Hover, Focused, Drag }` -- `Rows` each `{ Id, Label, Place }`,
      *  `Reference` an index, `Cursor` an instant or null, `Drag`
      *  `{ From, To }` or null. */
     static Paint(p, width, height, view) {
         const c = p.Dark ? PALETTE.dark : PALETTE.light;
         const ink = p.Foreground;
-        const geo = Timeline.Geometry(width, view.Rows.length);
+        const geo = Timeline.Geometry(width, view.Rows.length, view.Hours);
         p.Antialias = true;
 
         if (!view.Rows.length) {
@@ -197,7 +212,7 @@ export class Timeline {
 
         view.Rows.forEach((row, i) => {
             const y = TOP + i * ROW_H;
-            const facts = Timeline.Facts(row, view.Start, view.H24);
+            const facts = Timeline.Facts(row, view.Start, view.H24, geo.Hours);
             const at = Zone.At(row.Id, shown);
 
             /* The row's ground: the reference tinted, the hovered one shaded. */
@@ -246,7 +261,7 @@ export class Timeline {
                 return { Main: n[1], Rest: n[2], Width: wa + wb, Main_W: wa };
             });
             const every = marks.some((m) => m.Width > geo.CellW - 3) ? 2 : 1;
-            for (let k = 0; k < 24; k++) {
+            for (let k = 0; k < geo.Hours; k++) {
                 const x = geo.StripX + k * geo.CellW;
                 p.Color = view.Daylight ? c[facts.Lights[k]] : c.Plain;
                 roundRect(p, x + 1, cy, geo.CellW - 2, ch, 4);
@@ -304,7 +319,7 @@ export class Timeline {
         });
 
         /* Now, across every row. */
-        if (view.Now >= view.Start && view.Now < view.Start + SPAN) {
+        if (view.Now >= view.Start && view.Now < view.Start + geo.Span) {
             const x = Timeline.XOf(geo, view.Start, view.Now);
             p.Color = c.Now;
             p.Rectangle(x - 1, TOP + 4, 2, last - TOP - 8);

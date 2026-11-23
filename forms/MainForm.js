@@ -72,12 +72,17 @@ class MainForm extends Form {
     /** The first instant of the grid: midnight of the day shown, there. */
     get start() { return Zone.Instant(this.refId, this.shownDay).getTime(); }
 
+    /** How many hours the grid shows: the day shown, there -- 25 the day the
+     *  reference's clocks go back. */
+    get hours() { return Timeline.Hours(this.refId, this.shownDay); }
+
     /** The instant the rows read. */
     get reading() { return this.cursor === null ? this.now : this.cursor; }
 
     view() {
         return {
-            Rows: this.rows, Reference: this.refIndex, Start: this.start, Now: this.now,
+            Rows: this.rows, Reference: this.refIndex, Start: this.start, Hours: this.hours,
+            Now: this.now,
             Cursor: this.cursor, Parked: this.parked, H24: this.state.Clock24,
             Pills: this.state.Pills, Daylight: this.state.Daylight, Hover: this.hover,
             Focused: this.focused, Drag: this.drag && this.drag.Active ? this.drag : null,
@@ -153,7 +158,7 @@ class MainForm extends Form {
     }
 
     geometry() {
-        return Timeline.Geometry(this.Grid.Bounds().Width, this.rows.length);
+        return Timeline.Geometry(this.Grid.Bounds().Width, this.rows.length, this.hours);
     }
 
     Grid_MouseMove(x, y) {
@@ -207,7 +212,7 @@ class MainForm extends Form {
     Grid_KeyPress(key) {
         if (key in SHORTCUT_KEYS) {
             const base = this.cursor === null ? Timeline.Snap(this.now) : this.cursor;
-            const ms = Math.max(this.start, Math.min(this.start + 24 * HOUR - 15 * MINUTE,
+            const ms = Math.max(this.start, Math.min(this.start + this.hours * HOUR - 15 * MINUTE,
                 Timeline.Snap(base + SHORTCUT_KEYS[key] * 15 * MINUTE)));
             this.setCursor(ms, false);
             return true;

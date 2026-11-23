@@ -243,6 +243,27 @@ class UiTest extends Form {
             fm.Grid.Save(Environment.Get("HOURS_KEEP") + "/ui-grid.png");
         }
 
+        /* The day New York's clocks go back is 25 hours, and with New York as
+         * the reference every row gets 25 columns. */
+        const nyRow = fm.rows.findIndex((r) => r.Id === NY);
+        fm.Grid_MouseDown(20, rowY(nyRow), 3, false, false);
+        fm.MnuReference.Click();
+        fm.ActDiscard.Execute();
+        fm.goTo("2026-11-01");
+        eq("the fall-back day is 25 hours", fm.hours, 25);
+        const g25 = fm.geometry();
+        eq("and the grid has 25 columns", g25.Hours, 25);
+        fm.Grid_MouseMove(g25.StripX + g25.StripW - 2, rowY(0));
+        check("the pointer reaches the 25th hour", fm.cursor >= fm.start + 24 * HOUR,
+              String((fm.cursor - fm.start) / HOUR));
+        fm.Grid_MouseDown(g25.StripX + g25.StripW - 2, rowY(0), 1, false, false);
+        fm.Grid_MouseUp(g25.StripX + g25.StripW - 2, rowY(0), 1, false, false);
+        fm.Grid_KeyPress("Right");
+        eq("the keyboard stops at the last quarter of it", fm.cursor, fm.start + 25 * HOUR - 15 * MINUTE);
+        fm.goTo("2026-11-02");
+        eq("the next day is 24 again", fm.hours, 24);
+        fm.ActToday.Execute();
+
         /* An empty window. */
         while (fm.rows.length) {
             fm.Grid_MouseDown(20, rowY(0), 3, false, false);

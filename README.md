@@ -28,7 +28,8 @@ It needs the IANA time zone database. Linux and macOS have it in
 **The timeline**
 
 - **One grid for every place.** The columns are the hours of the reference
-  row's day, from its midnight; every other row writes the hour its own clock
+  row's day, from its midnight -- 25 of them the day its clocks go back, so the
+  whole day is there, and every row lines up with them; every other row writes the hour its own clock
   shows at that same instant, minutes and all where a zone is not on the hour
   (Kolkata's `:30`, Kathmandu's `:45`).
 - **Scrub to compare.** The pointer over the strips previews the instant

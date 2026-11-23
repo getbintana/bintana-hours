@@ -198,6 +198,28 @@ function timeline() {
     eq("a snap down", Timeline.Snap(start + 7 * MINUTE), start);
     eq("a snap up", Timeline.Snap(start + 8 * MINUTE), start + 15 * MINUTE);
 
+    /* The columns are the reference day's hours: 25 the day its clocks go
+     * back, so the whole day is on screen, and never fewer than 24. */
+    eq("an ordinary day", Timeline.Hours(BA, "2026-11-24"), 24);
+    eq("New York falling back", Timeline.Hours(NY, "2026-11-01"), 25);
+    eq("New York springing forward is still 24", Timeline.Hours(NY, "2026-03-08"), 24);
+    eq("Lord Howe's half hour back rounds up", Timeline.Hours("Australia/Lord_Howe", "2026-04-05"), 25);
+    eq("and its half hour forward", Timeline.Hours("Australia/Lord_Howe", "2026-10-04"), 24);
+    const fall = Zone.Instant(NY, "2026-11-01").getTime();
+    const g25 = Timeline.Geometry(1100, 3, 25);
+    eq("25 columns share the strip", g25.CellW, g25.StripW / 25);
+    eq("the span is 25 hours", g25.Span, 25 * HOUR);
+    check("the last instant is in the 25th hour",
+          Timeline.InstantAt(g25, fall, 5000) > fall + 24 * HOUR);
+    const nyFacts = Timeline.Facts({ Id: NY, Label: "", Place: Places.Describe(NY) }, fall, true, 25);
+    eq("25 marks", nyFacts.Marks.length, 25);
+    eq("1 o'clock twice", nyFacts.Marks.slice(0, 4).join(), "0,1,1,2");
+    eq("and the day's last hour is in it", nyFacts.Marks[24], "23");
+    const baFacts = Timeline.Facts({ Id: BA, Label: "", Place: Places.Describe(BA) }, fall, true, 25);
+    eq("another row reads the same 25 instants", baFacts.Marks.length, 25);
+    eq("into its own next day", baFacts.Marks[24], "1");
+    eq("which it flags", baFacts.Flags.map((f) => f.Day).join(), "2026-11-02");
+
     const tokyo = { Id: TOKYO, Label: "", Place: Places.Describe(TOKYO) };
     const f = Timeline.Facts(tokyo, start, true);
     eq("Tokyo's first hour", f.Marks[0], "12");
@@ -218,7 +240,7 @@ function timeline() {
         { ...base, Cursor: start + 9 * HOUR, Parked: true, Focused: true, Hover: 2 },
         { ...base, H24: false, Pills: false, Daylight: false, Drag: { From: 0, To: 3 } },
         { ...base, Rows: [] },
-        { ...base, Reference: 3, Start: Zone.Instant(NY, "2026-11-01").getTime() },
+        { ...base, Reference: 3, Start: Zone.Instant(NY, "2026-11-01").getTime(), Hours: 25 },
     ];
     views.forEach((v, i) => {
         try {
