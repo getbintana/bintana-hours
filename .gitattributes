@@ -1,0 +1,5 @@
+# LF in every checkout, so a Windows clone with core.autocrlf is the same tree
+# to every git that looks at it.
+* text=auto eol=lf
+*.png binary
+*.svg text eol=lf
