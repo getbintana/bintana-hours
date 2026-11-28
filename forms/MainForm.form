@@ -69,7 +69,7 @@
     { "type": "Scroller", "name": "Scroll", "properties": {
         "Arrangement": "Vertical", "Scrollbars": "Vertical", "Expand": true },
       "children": [
-        { "type": "DrawingArea", "name": "Grid", "properties": {
+        { "type": "DrawingArea", "name": "Grid1", "properties": {
             "Width": 820, "Height": 200, "HAlign": "Fill", "VAlign": "Start", "Focusable": true,
             "AccessibleName": "Time zones",
             "Menu": [

@@ -34,12 +34,12 @@ class AddForm extends Form {
     }
 
     fill() {
-        const found = Places.Search(this.TxtSearch.Text, this.now, 1000)
+        const found = Places.Search(TxtSearch.Text, this.now, 1000)
             .filter((p) => !this.taken.has(p.Id));
-        this.LstPlaces.Clear();
-        for (const p of found) this.LstPlaces.Add(AddForm.Line(p, this.now, this.h24), p.Id);
-        if (found.length) this.LstPlaces.Index = 0;
-        this.BtnAdd.Enabled = found.length > 0;
+        LstPlaces.Clear();
+        for (const p of found) LstPlaces.Add(AddForm.Line(p, this.now, this.h24), p.Id);
+        if (found.length) LstPlaces.Index = 0;
+        BtnAdd.Enabled = found.length > 0;
     }
 
     TxtSearch_Change() { this.fill(); }
@@ -47,9 +47,9 @@ class AddForm extends Form {
     LstPlaces_Activate() { this.BtnAdd_Click(); }
 
     BtnAdd_Click() {
-        const id = this.LstPlaces.Key;
+        const id = LstPlaces.Key;
         if (!id) return;
-        const label = this.TxtLabel.Text.trim();
+        const label = TxtLabel.Text.trim();
         this.Close();
         if (this.onAdd) this.onAdd(id, label);
     }

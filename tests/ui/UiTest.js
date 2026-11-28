@@ -60,12 +60,12 @@ class UiTest extends Form {
         const fm = new MainForm();
         fm.openUri = (uri) => { this.opened = uri; };
         fm.Show();
-        for (let i = 0; i < 150 && !(fm.Grid.Bounds().Width > 0); i++) yield 20;
-        check("the grid has a size", fm.Grid.Bounds().Width > 0);
+        for (let i = 0; i < 150 && !(fm.Grid1.Bounds().Width > 0); i++) yield 20;
+        check("the grid has a size", fm.Grid1.Bounds().Width > 0);
 
         /* What the window starts with. */
         eq("the saved rows", this.ids(fm), [BA, NY, TOKYO, KTM].join());
-        eq("the grid is as tall as its rows", fm.Grid.Height, Timeline.Height(4));
+        eq("the grid is as tall as its rows", fm.Grid1.Height, Timeline.Height(4));
         check("the day is today", fm.BtnDate.Text.startsWith("Today, "), fm.BtnDate.Text);
         eq("no Today button on today", fm.BtnToday.Visible, false);
         eq("no parked bar", fm.ParkBar.Visible, false);
@@ -74,38 +74,38 @@ class UiTest extends Form {
         eq("three styles", fm.MnuTheme.Items.length, 3);
 
         const geo = fm.geometry();
-        eq("the geometry is the grid's", geo.Width, fm.Grid.Bounds().Width);
+        eq("the geometry is the grid's", geo.Width, fm.Grid1.Bounds().Width);
         const rowY = (i) => geo.Top + i * geo.RowH + 40;
         const three = Zone.Instant(BA, fm.shownDay, "15:00").getTime();
         const x = Timeline.XOf(geo, fm.start, three) + 2;
 
         /* The pointer previews. */
-        fm.Grid_MouseMove(x, rowY(1));
+        fm.Grid1_MouseMove(x, rowY(1));
         eq("the pointer previews 15:00", fm.cursor, three);
         eq("a preview is not parked", fm.parked, false);
-        check("a screen reader hears it", fm.Grid.AccessibleDescription.includes("15:00 in Buenos Aires"),
-            fm.Grid.AccessibleDescription);
-        fm.Grid_MouseLeave();
+        check("a screen reader hears it", fm.Grid1.AccessibleDescription.includes("15:00 in Buenos Aires"),
+            fm.Grid1.AccessibleDescription);
+        fm.Grid1_MouseLeave();
         eq("leaving clears it", fm.cursor, null);
 
         /* A click parks it. */
-        fm.Grid_MouseDown(x, rowY(0), 1, false, false);
-        fm.Grid_MouseUp(x, rowY(0), 1, false, false);
+        fm.Grid1_MouseDown(x, rowY(0), 1, false, false);
+        fm.Grid1_MouseUp(x, rowY(0), 1, false, false);
         eq("a click parks", fm.parked, true);
         eq("at the hour clicked", fm.cursor, three);
         yield 20;
         eq("the bar shows", fm.ParkBar.Visible, true);
         check("the bar names it", fm.LblParked.Text.endsWith(", 15:00 in You"), fm.LblParked.Text);
         eq("Escape may discard", fm.ActDiscard.Enabled, true);
-        fm.Grid_MouseMove(x + 200, rowY(1));
+        fm.Grid1_MouseMove(x + 200, rowY(1));
         eq("the pointer does not move a parked time", fm.cursor, three);
-        check("Right is consumed", fm.Grid_KeyPress("Right") === true);
+        check("Right is consumed", fm.Grid1_KeyPress("Right") === true);
         eq("Right moves a quarter", fm.cursor, three + 15 * MINUTE);
         check("the bar follows", fm.LblParked.Text.endsWith(", 15:15 in You"), fm.LblParked.Text);
-        fm.Grid_KeyPress("Left");
-        fm.Grid_KeyPress("Left");
+        fm.Grid1_KeyPress("Left");
+        fm.Grid1_KeyPress("Left");
         eq("Left moves back", fm.cursor, three - 15 * MINUTE);
-        eq("other keys pass", fm.Grid_KeyPress("a"), false);
+        eq("other keys pass", fm.Grid1_KeyPress("a"), false);
 
         /* Copy, and the invitation. */
         fm.ActCopy.Execute();
@@ -129,8 +129,8 @@ class UiTest extends Form {
         eq("the bar goes", fm.ParkBar.Visible, false);
 
         /* Enter parks where the keyboard is. */
-        fm.Grid_KeyPress("Right");
-        fm.Grid_KeyPress("Return");
+        fm.Grid1_KeyPress("Right");
+        fm.Grid1_KeyPress("Return");
         eq("Enter parks", fm.parked, true);
         fm.ActDiscard.Execute();
 
@@ -139,7 +139,7 @@ class UiTest extends Form {
          * day before, and the bar named a day that was not on screen. */
         const nowHhmm = Readings.Hhmm(BA, Timeline.Snap(fm.now));
         fm.ActNextDay.Execute();
-        fm.Grid_KeyPress("Return");
+        fm.Grid1_KeyPress("Return");
         check("Enter on another day parks inside it",
               fm.cursor >= fm.start && fm.cursor < fm.start + fm.hours * HOUR,
               new Date(fm.cursor).toISOString() + " vs " + new Date(fm.start).toISOString());
@@ -147,7 +147,7 @@ class UiTest extends Form {
         check("and the bar names that day", fm.LblParked.Text.includes(Readings.LongDay(fm.shownDay)),
               fm.LblParked.Text);
         fm.ActDiscard.Execute();
-        fm.Grid_KeyPress("Right");
+        fm.Grid1_KeyPress("Right");
         eq("an arrow starts there too", fm.cursor, fm.clampToSpan(Zone.Instant(BA, fm.shownDay, nowHhmm).getTime() + 15 * MINUTE));
         fm.ActToday.Execute();
 
@@ -172,40 +172,40 @@ class UiTest extends Form {
         fm.ActToday.Execute();
 
         /* A row's menu. */
-        fm.Grid_MouseDown(20, rowY(2), 3, false, false);
+        fm.Grid1_MouseDown(20, rowY(2), 3, false, false);
         eq("the menu is Tokyo's", fm.menuRow, 2);
         eq("it can be the reference", fm.MnuReference.Enabled, true);
         eq("it has no label to clear", fm.MnuClearLabel.Enabled, false);
         fm.MnuReference.Click();
         eq("Tokyo is the reference", Settings.Get("reference", ""), TOKYO);
         eq("the grid starts at Tokyo's midnight", fm.start, Zone.Instant(TOKYO, Zone.Day(TOKYO, fm.now)).getTime());
-        fm.Grid_MouseDown(20, rowY(2), 3, false, false);
+        fm.Grid1_MouseDown(20, rowY(2), 3, false, false);
         eq("the reference cannot be made it again", fm.MnuReference.Enabled, false);
         fm.MnuMoveUp.Click();
         eq("moved up", this.ids(fm), [BA, TOKYO, NY, KTM].join());
         eq("and saved", Settings.Get("zones", []).map((z) => z.Id).join(), [BA, TOKYO, NY, KTM].join());
-        fm.Grid_MouseDown(20, rowY(0), 3, false, false);
+        fm.Grid1_MouseDown(20, rowY(0), 3, false, false);
         eq("the first cannot move up", fm.MnuMoveUp.Enabled, false);
         eq("a label to clear", fm.MnuClearLabel.Enabled, true);
         fm.MnuClearLabel.Click();
         eq("the label is gone", fm.rows[0].Label, "");
         eq("and saved", Settings.Get("zones", [])[0].Label, "");
-        fm.Grid_MouseDown(20, geo.Top + 10 * geo.RowH, 3, false, false);
+        fm.Grid1_MouseDown(20, geo.Top + 10 * geo.RowH, 3, false, false);
         eq("below the rows, nothing to do", fm.MnuRemove.Enabled, false);
 
         /* Dragging a name. */
-        fm.Grid_MouseDown(20, rowY(0), 1, false, false);
-        fm.Grid_MouseMove(20, geo.Top + 3 * geo.RowH);
+        fm.Grid1_MouseDown(20, rowY(0), 1, false, false);
+        fm.Grid1_MouseMove(20, geo.Top + 3 * geo.RowH);
         check("a drag", fm.drag && fm.drag.To === 3, JSON.stringify(fm.drag));
-        fm.Grid_MouseUp(20, geo.Top + 3 * geo.RowH, 1, false, false);
+        fm.Grid1_MouseUp(20, geo.Top + 3 * geo.RowH, 1, false, false);
         eq("dropped between New York and Kathmandu", this.ids(fm), [TOKYO, NY, BA, KTM].join());
         eq("a drag is not a park", fm.parked, false);
 
         /* Removing. */
-        fm.Grid_MouseDown(20, rowY(3), 3, false, false);
+        fm.Grid1_MouseDown(20, rowY(3), 3, false, false);
         fm.MnuRemove.Click();
         eq("removed", this.ids(fm), [TOKYO, NY, BA].join());
-        eq("the grid shrinks", fm.Grid.Height, Timeline.Height(3));
+        eq("the grid shrinks", fm.Grid1.Height, Timeline.Height(3));
 
         /* Adding. */
         fm.ActAdd.Execute();
@@ -241,8 +241,8 @@ class UiTest extends Form {
         fm.MnuClock24.Click();
         eq("a 12-hour clock", fm.state.Clock24, false);
         eq("kept", Settings.Get("clock24", true), false);
-        fm.Grid_MouseDown(x, rowY(0), 1, false, false);
-        fm.Grid_MouseUp(x, rowY(0), 1, false, false);
+        fm.Grid1_MouseDown(x, rowY(0), 1, false, false);
+        fm.Grid1_MouseUp(x, rowY(0), 1, false, false);
         check("the bar on a 12-hour clock", fm.LblParked.Text.includes(" PM in Tokyo") || fm.LblParked.Text.includes(" AM in Tokyo"),
             fm.LblParked.Text);
         fm.MnuPills.Click();
@@ -257,25 +257,25 @@ class UiTest extends Form {
 
         if (Environment.Get("HOURS_KEEP")) {
             yield 50;
-            fm.Grid.Save(Environment.Get("HOURS_KEEP") + "/ui-grid.png");
+            fm.Grid1.Save(Environment.Get("HOURS_KEEP") + "/ui-grid.png");
         }
 
         /* The day New York's clocks go back is 25 hours, and with New York as
          * the reference every row gets 25 columns. */
         const nyRow = fm.rows.findIndex((r) => r.Id === NY);
-        fm.Grid_MouseDown(20, rowY(nyRow), 3, false, false);
+        fm.Grid1_MouseDown(20, rowY(nyRow), 3, false, false);
         fm.MnuReference.Click();
         fm.ActDiscard.Execute();
         fm.goTo("2026-11-01");
         eq("the fall-back day is 25 hours", fm.hours, 25);
         const g25 = fm.geometry();
         eq("and the grid has 25 columns", g25.Hours, 25);
-        fm.Grid_MouseMove(g25.StripX + g25.StripW - 2, rowY(0));
+        fm.Grid1_MouseMove(g25.StripX + g25.StripW - 2, rowY(0));
         check("the pointer reaches the 25th hour", fm.cursor >= fm.start + 24 * HOUR,
               String((fm.cursor - fm.start) / HOUR));
-        fm.Grid_MouseDown(g25.StripX + g25.StripW - 2, rowY(0), 1, false, false);
-        fm.Grid_MouseUp(g25.StripX + g25.StripW - 2, rowY(0), 1, false, false);
-        fm.Grid_KeyPress("Right");
+        fm.Grid1_MouseDown(g25.StripX + g25.StripW - 2, rowY(0), 1, false, false);
+        fm.Grid1_MouseUp(g25.StripX + g25.StripW - 2, rowY(0), 1, false, false);
+        fm.Grid1_KeyPress("Right");
         eq("the keyboard stops at the last quarter of it", fm.cursor, fm.start + 25 * HOUR - 15 * MINUTE);
         fm.goTo("2026-11-02");
         eq("the next day is 24 again", fm.hours, 24);
@@ -283,12 +283,12 @@ class UiTest extends Form {
 
         /* An empty window. */
         while (fm.rows.length) {
-            fm.Grid_MouseDown(20, rowY(0), 3, false, false);
+            fm.Grid1_MouseDown(20, rowY(0), 3, false, false);
             fm.MnuRemove.Click();
         }
         eq("empty", Settings.Get("zones", null).length, 0);
-        eq("the grid keeps a row's height", fm.Grid.Height, Timeline.Height(0));
-        eq("it says so", fm.Grid.AccessibleDescription, "No time zones yet");
+        eq("the grid keeps a row's height", fm.Grid1.Height, Timeline.Height(0));
+        eq("it says so", fm.Grid1.AccessibleDescription, "No time zones yet");
         fm.ActCopy.Execute();
         fm.ActEvent.Execute();
         yield 20;

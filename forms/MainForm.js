@@ -44,7 +44,7 @@ class MainForm extends Form {
         this.MnuTheme.Value = THEMES.indexOf(this.state.Theme);
 
         this.refresh();
-        this.Grid.SetFocus();
+        Grid1.SetFocus();
     }
 
     /** A row as the grid draws it. */
@@ -98,27 +98,27 @@ class MainForm extends Form {
 
     /** Everything that follows from the state, then a repaint. */
     refresh() {
-        this.Grid.Height = Timeline.Height(this.rows.length);
+        Grid1.Height = Timeline.Height(this.rows.length);
         const today = this.shownDay === this.today;
-        this.BtnDate.Text = today ? Locale.Text("Today, {0}", Readings.LongDay(this.shownDay))
+        BtnDate.Text = today ? Locale.Text("Today, {0}", Readings.LongDay(this.shownDay))
                                   : Readings.LongDay(this.shownDay);
-        this.BtnToday.Visible = !today;
-        this.ParkBar.Visible = this.parked;
+        BtnToday.Visible = !today;
+        ParkBar.Visible = this.parked;
         this.ActDiscard.Enabled = this.parked;
         if (this.parked) {
             const ms = this.cursor;
-            this.LblParked.Text = Locale.Text("{0}, {1} in {2}", Readings.LongDay(Zone.Day(this.refId, ms)),
+            LblParked.Text = Locale.Text("{0}, {1} in {2}", Readings.LongDay(Zone.Day(this.refId, ms)),
                 Readings.Clock(Readings.Hhmm(this.refId, ms), this.state.Clock24),
                 this.rows.length ? (this.rows[this.refIndex].Label || this.rows[this.refIndex].Place.City)
                                  : Places.City(this.refId));
         }
         this.describe();
-        this.Grid.Redraw();
+        Grid1.Redraw();
     }
 
     /** What a screen reader says the grid is showing: the comparison as text. */
     describe() {
-        this.Grid.AccessibleDescription = this.rows.length
+        Grid1.AccessibleDescription = this.rows.length
             ? Share.Text(this.rows, this.refId, this.reading, this.state.Clock24)
             : Locale.Text("No time zones yet");
     }
@@ -137,9 +137,9 @@ class MainForm extends Form {
     }
 
     status(text) {
-        this.LblStatus.Text = text;
+        LblStatus.Text = text;
         if (this.statusTimer) this.statusTimer.Stop();
-        this.statusTimer = Timer.After(2500, () => { this.LblStatus.Text = ""; this.statusTimer = null; });
+        this.statusTimer = Timer.After(2500, () => { LblStatus.Text = ""; this.statusTimer = null; });
     }
 
     /* --- the clock ------------------------------------------------------- */
@@ -148,26 +148,26 @@ class MainForm extends Form {
         const before = this.shownDay;
         this.now = Date.now();
         if (!this.day && this.shownDay !== before) this.refresh();
-        else { this.describe(); this.Grid.Redraw(); }
+        else { this.describe(); Grid1.Redraw(); }
     }
 
     /* --- the grid -------------------------------------------------------- */
 
-    Grid_Draw(p, w, h) {
+    Grid1_Draw(p, w, h) {
         Timeline.Paint(p, w, h, this.view());
     }
 
     geometry() {
-        return Timeline.Geometry(this.Grid.Bounds().Width, this.rows.length, this.hours);
+        return Timeline.Geometry(Grid1.Bounds().Width, this.rows.length, this.hours);
     }
 
-    Grid_MouseMove(x, y) {
+    Grid1_MouseMove(x, y) {
         const geo = this.geometry(), hit = Timeline.Hit(geo, x, y);
         if (this.press && !this.drag && Math.abs(y - this.press.Y) > 6)
             this.drag = { From: this.press.Row, To: this.press.Row, Active: true };
         if (this.drag) {
             this.drag.To = Math.max(0, Math.min(this.rows.length, Math.round((y - geo.Top) / geo.RowH)));
-            this.Grid.Redraw();
+            Grid1.Redraw();
             return;
         }
         let changed = hit.Row !== this.hover;
@@ -176,18 +176,18 @@ class MainForm extends Form {
             const ms = hit.Area === "Strip" ? Timeline.Snap(Timeline.InstantAt(geo, this.start, x)) : null;
             if (ms !== this.cursor) { this.cursor = ms; this.describe(); changed = true; }
         }
-        if (changed) this.Grid.Redraw();
+        if (changed) Grid1.Redraw();
     }
 
-    Grid_MouseLeave() {
+    Grid1_MouseLeave() {
         this.hover = -1;
         if (!this.parked) this.cursor = null;
         this.describe();
-        this.Grid.Redraw();
+        Grid1.Redraw();
     }
 
-    Grid_MouseDown(x, y, button) {
-        this.Grid.SetFocus();
+    Grid1_MouseDown(x, y, button) {
+        Grid1.SetFocus();
         const geo = this.geometry(), hit = Timeline.Hit(geo, x, y);
         if (button === 3) { this.menuFor(hit.Row); return; }
         if (button !== 1 || hit.Row < 0) return;
@@ -195,18 +195,18 @@ class MainForm extends Form {
         else this.setCursor(Timeline.Snap(Timeline.InstantAt(geo, this.start, x)), true);
     }
 
-    Grid_MouseUp() {
+    Grid1_MouseUp() {
         const d = this.drag;
         this.press = null;
         this.drag = null;
         if (d) this.move(d.From, d.To > d.From ? d.To - 1 : d.To);
-        else this.Grid.Redraw();
+        else Grid1.Redraw();
     }
 
-    Grid_MouseCancel() {
+    Grid1_MouseCancel() {
         this.press = null;
         this.drag = null;
-        this.Grid.Redraw();
+        Grid1.Redraw();
     }
 
     /** An instant held inside the day shown, to the quarter hour. */
@@ -231,7 +231,7 @@ class MainForm extends Form {
         return this.clampToSpan(there.getTime());
     }
 
-    Grid_KeyPress(key) {
+    Grid1_KeyPress(key) {
         if (key in SHORTCUT_KEYS) {
             this.setCursor(this.clampToSpan(this.keyboardBase() + SHORTCUT_KEYS[key] * 15 * MINUTE), false);
             return true;
@@ -243,8 +243,8 @@ class MainForm extends Form {
         return false;
     }
 
-    Grid_GotFocus() { this.focused = true; this.Grid.Redraw(); }
-    Grid_LostFocus() { this.focused = false; this.Grid.Redraw(); }
+    Grid1_GotFocus() { this.focused = true; Grid1.Redraw(); }
+    Grid1_LostFocus() { this.focused = false; Grid1.Redraw(); }
 
     /* --- a row's menu ---------------------------------------------------- */
 
@@ -342,11 +342,11 @@ class MainForm extends Form {
             Popover.Close(cal);
             if (day !== this.shownDay) this.goTo(day);
         });
-        Popover.Show(cal, this.BtnDate);
+        Popover.Show(cal, BtnDate);
     }
 
     BtnMenu_Click() {
-        this.BtnMenu.PopupMenu(0, this.BtnMenu.Bounds().Height);
+        BtnMenu.PopupMenu(0, BtnMenu.Bounds().Height);
     }
 
     ActCopy_Execute() {

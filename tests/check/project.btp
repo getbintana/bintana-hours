@@ -1,5 +1,6 @@
 {
   "name": "hours-check",
+  "id": "io.github.getbintana.HoursCheck",
   "main": "Main",
   "sources": [
     "../../modules/Readings.js",
